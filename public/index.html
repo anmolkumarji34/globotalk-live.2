@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GloboTalk — Live Global Stranger Video &amp; Audio Calls</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col bg-[#090d16] text-slate-100 selection:bg-indigo-500/30">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#0b101d]/95 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
+          <i data-lucide="globe" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-base sm:text-lg tracking-tight text-white truncate">GloboTalk</span>
+            <span class="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span id="onlineCount">1</span> live
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden md:block leading-none mt-0.5">Real-Time WebRTC &bull; All Countries &bull; All Languages</p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div class="flex items-center bg-slate-900/90 border border-slate-800 rounded-xl p-1 gap-0.5">
+        <button type="button" data-mode="video" class="mode-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-indigo-600 text-white shadow">
+          <i data-lucide="video" class="w-3.5 h-3.5"></i>
+          <span>Video</span>
+        </button>
+        <button type="button" data-mode="audio" class="mode-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-slate-100">
+          <i data-lucide="phone" class="w-3.5 h-3.5"></i>
+          <span>Audio</span>
+        </button>
+        <button type="button" data-mode="text" class="mode-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-slate-100">
+          <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
+          <span>Text</span>
+        </button>
+      </div>
+
+      <!-- Right Actions -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="filterToggleBtn" type="button" class="flex items-center gap-1.5 px-2.5 py-2 rounded-lg bg-slate-900/80 border border-slate-800 text-xs font-medium text-slate-200 hover:border-indigo-500/60 transition">
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-indigo-400"></i>
+          <span class="hidden sm:inline">Filters</span>
+        </button>
+        <button id="safetyBtn" type="button" title="Safety Guidelines" class="p-2 rounded-lg bg-slate-900/80 border border-slate-800 text-slate-300 hover:text-emerald-300 hover:border-emerald-500/40 transition">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Profile & Matching Filter Bar -->
+  <section id="filterBar" class="border-b border-slate-800/80 bg-[#0d1322]/95">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+        <!-- Nickname -->
+        <div class="lg:col-span-2">
+          <label for="displayNameInput" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Your Name</label>
+          <input id="displayNameInput" type="text" maxlength="24" placeholder="Stranger" class="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+        </div>
+
+        <!-- My Gender -->
+        <div class="lg:col-span-2">
+          <label for="myGenderSelect" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">I Am</label>
+          <select id="myGenderSelect" class="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-indigo-500">
+            <option value="Man">👨 Man</option>
+            <option value="Woman">👩 Woman</option>
+          </select>
+        </div>
+
+        <!-- Match With Gender -->
+        <div class="lg:col-span-2">
+          <label for="targetGenderSelect" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Match With</label>
+          <select id="targetGenderSelect" class="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-indigo-500">
+            <option value="ALL">👥 Men &amp; Women</option>
+            <option value="Woman">👩 Women</option>
+            <option value="Man">👨 Men</option>
+          </select>
+        </div>
+
+        <!-- Country -->
+        <div class="lg:col-span-3">
+          <label for="countrySelect" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Country / Region</label>
+          <select id="countrySelect" class="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-indigo-500"></select>
+        </div>
+
+        <!-- Language -->
+        <div class="lg:col-span-3">
+          <label for="languageSelect" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Language</label>
+          <select id="languageSelect" class="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-indigo-500"></select>
+        </div>
+      </div>
+
+      <!-- Interests Row -->
+      <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
+        <span class="text-[11px] text-slate-500 font-medium mr-1">Interests:</span>
+        <div id="interestChips" class="flex flex-wrap items-center gap-1.5"></div>
+        <div class="flex items-center gap-1.5 ml-auto">
+          <input id="interestInput" type="text" maxlength="20" placeholder="Add interest..." class="w-32 sm:w-40 bg-slate-900 border border-slate-700/80 rounded-lg px-2.5 py-1 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+          <button id="addInterestBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700">Add</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Call + Chat Grid -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+
+    <!-- Video / Audio Call Stage -->
+    <section class="lg:col-span-8 flex flex-col gap-3 min-h-[430px] lg:min-h-[580px]">
+      <div class="relative flex-1 rounded-2xl overflow-hidden border border-slate-800/90 bg-slate-950 shadow-2xl flex flex-col justify-between min-h-[380px]">
+
+        <!-- Real Remote Peer Video/Audio Stream -->
+        <video id="remoteVideo" autoplay playsinline class="absolute inset-0 w-full h-full object-cover bg-slate-950"></video>
+
+        <!-- Top Status Bar -->
+        <div class="relative z-10 p-3 sm:p-4 flex items-center justify-between gap-2 pointer-events-none">
+          <div class="pointer-events-auto inline-flex items-center gap-2 px-3 py-1.5 rounded-full glass border border-slate-700/70 text-xs font-medium text-slate-200 shadow">
+            <span id="statusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+            <span id="statusText">Connecting to signaling server...</span>
+          </div>
+
+          <div id="partnerMetaPill" class="hidden pointer-events-auto items-center gap-2 px-3 py-1.5 rounded-full glass border border-indigo-500/30 text-xs font-medium text-slate-100 shadow">
+            <span id="partnerFlag" class="text-base leading-none">🌍</span>
+            <span id="partnerNameLabel" class="font-semibold">Stranger</span>
+            <span class="text-slate-500">&bull;</span>
+            <span id="partnerDetailsLabel" class="text-cyan-300">Global</span>
+            <span class="text-slate-500 hidden sm:inline">&bull;</span>
+            <span id="callTimer" class="font-mono text-slate-300 hidden sm:inline">00:00</span>
+          </div>
+        </div>
+
+        <!-- Center Overlay (Idle / Waiting / Audio Mode Avatar) -->
+        <div id="stageOverlay" class="relative z-10 flex-1 flex flex-col items-center justify-center px-4 text-center">
+          <div id="idleCard" class="max-w-md mx-auto bg-[#0b101d]/85 backdrop-blur-md border border-slate-800 rounded-2xl p-6 shadow-2xl">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center shadow-lg">
+              <i id="idleIcon" data-lucide="video" class="w-8 h-8 text-white"></i>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-white mb-2">Live Global Stranger Calls</h1>
+            <p class="text-xs sm:text-sm text-slate-300 mb-5">
+              Connect with real men and women worldwide over live WebRTC video, audio, or text chat.
+            </p>
+            <button id="heroStartBtn" type="button" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-semibold text-sm shadow-lg transition">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              <span id="heroStartLabel">Start Live Video Call</span>
+            </button>
+          </div>
+
+          <div id="searchingCard" class="hidden max-w-sm mx-auto bg-[#0b101d]/85 backdrop-blur-md border border-slate-800 rounded-2xl p-6 shadow-2xl">
+            <div class="relative w-20 h-20 mx-auto mb-4 flex items-center justify-center">
+              <div class="absolute inset-0 rounded-full border-2 border-indigo-400/50 pulse-ring"></div>
+              <div class="w-14 h-14 rounded-full bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center">
+                <i data-lucide="radar" class="w-7 h-7 text-cyan-300 animate-spin"></i>
+              </div>
+            </div>
+            <h2 class="text-lg font-bold text-white mb-1">Waiting for a live match...</h2>
+            <p id="searchingDetail" class="text-xs text-slate-300 mb-4">Looking for real users matching your filters</p>
+            <button id="cancelSearchBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200">Cancel</button>
+          </div>
+
+          <div id="audioOnlyCard" class="hidden flex-col items-center bg-[#0b101d]/80 backdrop-blur-md border border-slate-800 rounded-2xl px-8 py-6">
+            <div class="w-24 h-24 rounded-full bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center text-3xl font-bold text-white mb-3 shadow-xl">
+              <span id="audioPartnerInitials">ST</span>
+            </div>
+            <h2 id="audioPartnerName" class="text-xl font-bold text-white">Stranger</h2>
+            <p id="audioPartnerSub" class="text-xs text-cyan-300 mt-1">Voice call active</p>
+          </div>
+        </div>
+
+        <!-- Local Camera PiP -->
+        <div id="localPip" class="absolute bottom-20 right-3 sm:right-4 z-20 w-28 sm:w-40 aspect-video rounded-xl overflow-hidden border border-slate-700/90 bg-slate-900 shadow-2xl">
+          <video id="localVideo" autoplay muted playsinline class="w-full h-full object-cover video-mirror hidden"></video>
+          <div id="localFallback" class="w-full h-full flex flex-col items-center justify-center bg-slate-900 px-2 pt-2 pb-7 text-center">
+            <i data-lucide="user" class="w-5 h-5 text-indigo-300 mb-1"></i>
+            <span class="text-[10px] text-slate-300">Camera Preview</span>
+          </div>
+          <div class="absolute bottom-1.5 left-1.5 right-1.5 flex items-center justify-between gap-1.5 px-1.5 py-0.5 rounded-md bg-black/60">
+            <span class="text-[10px] font-semibold text-white">You</span>
+            <div class="w-10 h-1.5 bg-slate-700 rounded-full overflow-hidden">
+              <div id="micLevelBar" class="h-full bg-emerald-400 w-0 transition-all duration-75"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Control Dock -->
+        <div class="relative z-20 p-3 sm:p-4 flex items-center justify-center">
+          <div class="inline-flex items-center gap-2 sm:gap-2.5 px-3 py-2 rounded-2xl glass border border-slate-700/80 shadow-xl">
+            <button id="toggleMicBtn" type="button" title="Mute / Unmute (M)" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-100 flex items-center justify-center transition border border-slate-700/70">
+              <i id="micBtnIcon" data-lucide="mic" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+            </button>
+            <button id="toggleCamBtn" type="button" title="Camera On / Off (V)" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-100 flex items-center justify-center transition border border-slate-700/70">
+              <i id="camBtnIcon" data-lucide="video" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+            </button>
+            <button id="primaryCallBtn" type="button" title="Start or Next Stranger (N)" class="h-10 sm:h-11 px-4 sm:px-5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs sm:text-sm flex items-center gap-2 shadow-lg transition">
+              <i id="primaryCallIcon" data-lucide="play" class="w-4 h-4"></i>
+              <span id="primaryCallLabel">Start</span>
+            </button>
+            <button id="endCallBtn" type="button" disabled title="End Call" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-rose-600/90 hover:bg-rose-500 disabled:bg-slate-800/60 disabled:text-slate-500 text-white flex items-center justify-center transition">
+              <i data-lucide="phone-off" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+            </button>
+            <button id="reportBtn" type="button" disabled title="Report &amp; Block" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-800/90 hover:bg-amber-500/20 hover:text-amber-300 disabled:opacity-40 text-slate-300 flex items-center justify-center transition border border-slate-700/70">
+              <i data-lucide="flag" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Chat Sidebar -->
+    <aside class="lg:col-span-4 flex flex-col rounded-2xl border border-slate-800/90 bg-[#0d1322] overflow-hidden min-h-[380px] lg:min-h-[580px] shadow-xl">
+      <div class="px-4 py-3 border-b border-slate-800/90 flex items-center justify-between gap-2 bg-slate-900/50">
+        <div class="flex items-center gap-2">
+          <i data-lucide="messages-square" class="w-4 h-4 text-indigo-400"></i>
+          <h2 class="font-semibold text-sm text-white">Live Chat</h2>
+        </div>
+        <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+          <span class="text-[11px] font-medium text-slate-300">Auto-Translate</span>
+          <input id="autoTranslateToggle" type="checkbox" class="sr-only peer" />
+          <div class="w-9 h-5 bg-slate-700 peer-checked:bg-indigo-600 rounded-full relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:w-4 after:h-4 after:rounded-full after:transition-transform peer-checked:after:translate-x-4"></div>
+        </label>
+      </div>
+
+      <div id="chatMessages" class="flex-1 p-3.5 space-y-2.5 overflow-y-auto max-h-[360px] lg:max-h-[450px]">
+        <div class="text-center text-xs text-slate-400 py-6">
+          Click <strong class="text-white">Start</strong> to match with a real user online.
+        </div>
+      </div>
+
+      <div id="typingIndicator" class="hidden px-4 py-1 text-[11px] text-cyan-300 italic">Stranger is typing...</div>
+
+      <form id="chatForm" class="p-3 border-t border-slate-800/90 bg-slate-900/70 flex items-center gap-2">
+        <input id="chatInput" type="text" autocomplete="off" placeholder="Connect to chat..." disabled class="flex-1 bg-slate-950/80 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 disabled:opacity-50" />
+        <button id="sendMsgBtn" type="submit" disabled class="p-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 disabled:text-slate-500 text-white transition shrink-0">
+          <i data-lucide="send" class="w-4 h-4"></i>
+        </button>
+      </form>
+    </aside>
+  </main>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Safety Modal -->
+  <div id="safetyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl bg-[#111827] border border-slate-700/80 p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-bold text-base text-white">Safety Guidelines</h3>
+        <button id="closeSafetyModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <ul class="space-y-2 text-xs sm:text-sm text-slate-300 mb-4">
+        <li>1. Be respectful to people from all countries and cultures.</li>
+        <li>2. Never share private passwords, bank details, or home addresses.</li>
+        <li>3. Use <strong>Report</strong> to immediately block abusive users and match with someone new.</li>
+      </ul>
+      <button id="acceptSafetyBtn" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm">Got it</button>
+    </div>
+  </div>
+
+  <!-- Report Modal -->
+  <div id="reportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl bg-[#111827] border border-slate-700/80 p-5 shadow-2xl">
+      <h3 class="font-bold text-base text-white mb-2">Report &amp; Block User</h3>
+      <p class="text-xs text-slate-400 mb-3">This user will be blocked for your session and you will skip to the next match.</p>
+      <select id="reportReasonSelect" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 mb-4">
+        <option value="Harassment or hate speech">Harassment or hate speech</option>
+        <option value="Inappropriate video or audio">Inappropriate video or audio</option>
+        <option value="Spam or scam">Spam or scam</option>
+      </select>
+      <div class="flex gap-2">
+        <button id="cancelReportBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold">Cancel</button>
+        <button id="confirmReportBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold">Report &amp; Skip</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
