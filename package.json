@@ -1,0 +1,18 @@
+{
+  "name": "globotalk-fullstack",
+  "version": "1.0.0",
+  "description": "Full-stack real-time global stranger video, audio, and text call platform (WebRTC + WebSockets + Express)",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "ws": "^8.18.0"
+  }
+}
